@@ -1,4 +1,4 @@
-﻿using System.Xml.Linq;
+using System;
 using System.IO;
 
 namespace ConsoleApp2GS1
@@ -13,6 +13,104 @@ namespace ConsoleApp2GS1
             Console.WriteLine();
             string[] questions = { "Сколько будет 2 + 2 * 2?", "Бревно нужно распилить на 10 частей. Сколько надо сделать распилов?", "На двух руках 10 пальцев. Сколько пальцев на 5 руках?", "Укол делают каждые полчаса. Сколько нужно минут для трех уколов?", "5 свечей горело, две потухли. Сколько свечей осталось?" };
             int[] answers = { 6, 9, 25, 60, 2 };
+            string choice = "да";
+            while (choice == "да")
+            {
+                Console.WriteLine();
+                Console.WriteLine("1. Добавить вопрос");
+                Console.WriteLine("2. Удалить вопрос");
+                Console.WriteLine("3. Завершить редактирование");
+                Console.WriteLine("Выберите действие:");
+                int action;
+                while (!int.TryParse(Console.ReadLine(), out action))
+                {
+                    Console.WriteLine("Введите число");
+                }
+                if (action == 1 || action == 2)
+                {
+                    Console.WriteLine();
+                    if (questions.Length == 0)
+                    {
+                        Console.WriteLine("Вопросов нет");
+                    }
+                    else
+                    {
+                        Console.WriteLine("Список вопросов:");
+                        for (int i = 0; i < questions.Length; i++)
+                        {
+                            Console.WriteLine((i + 1) + ". " + questions[i]);
+                        }
+
+                    }
+                    Console.WriteLine();
+                }
+                if (action == 1)
+                {
+                    Console.WriteLine("Введите вопрос:");
+                    string question = Console.ReadLine();
+                    Console.WriteLine("Введите правильный ответ");
+                    int answer;
+                    while (!int.TryParse(Console.ReadLine(), out answer))
+                    {
+                        Console.WriteLine("Введите число");
+                    }
+                    string[] newQueations = new string[questions.Length + 1];
+                    int[] newAnswers = new int[answers.Length + 1];
+                    for (int i = 0; i < questions.Length; i++)
+                    {
+                        newQueations[i] = questions[i];
+                        newAnswers[i] = answers[i];
+                    }
+                    newQueations[questions.Length] = question;
+                    newAnswers[answers.Length] = answer;
+                    questions = newQueations;
+                    answers = newAnswers;
+                    Console.WriteLine("Вопрос успешно добавлен!");
+                }
+                else if (action == 2)
+                {
+                    if (questions.Length > 0)
+                    {
+                        Console.WriteLine("Введите номер вопроса для удаления:");
+                        int number;
+                        while (!int.TryParse(Console.ReadLine(), out number))
+                        {
+                            Console.WriteLine("Введите число");
+                        }
+                        if (number >= 1 && number <= questions.Length)
+                        {
+                            string[] newQueations = new string[questions.Length - 1];
+                            int[] newAnswers = new int[questions.Length - 1];
+                            int j = 0;
+                            for (int i = 0; i < questions.Length; i++)
+                            {
+                                if (i != number - 1)
+                                {
+                                    newQueations[j] = questions[i];
+                                    newAnswers[j] = answers[i];
+                                    j++;
+                                }
+                            }
+                            questions = newQueations;
+                            answers = newAnswers;
+                            Console.WriteLine("Вопроc успешно удален!");
+                        }
+                        else
+                        {
+                            Console.WriteLine("Неверный номер");
+                        }
+                    }
+                }
+                else if (action == 3)
+                {
+                    choice = "нет";
+                }
+                else
+                {
+                    Console.WriteLine("Неверное действие");
+                }
+            }
+
             string repeat = "да";
             while (repeat == "да")
             {
@@ -112,7 +210,10 @@ namespace ConsoleApp2GS1
             foreach (string result in res)
             {
                 string[] parts = result.Split(';');
-                Console.WriteLine(parts[0].PadRight(20) + parts[1].PadRight(25) + parts[2]);
+                Console.WriteLine(parts[0].PadRight(20) +
+
+
+parts[1].PadRight(25) + parts[2]);
             }
         }
         static string UserAnswer()
