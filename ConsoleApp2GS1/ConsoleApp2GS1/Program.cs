@@ -5,14 +5,59 @@ namespace ConsoleApp2GS1
 {
     internal class Program
     {
+        const string QuestionsFile = "questions.txt";
+        const string ResultsFile = "results.txt";
         static void Main(string[] args)
         {
-            Console.WriteLine("Введите ваше фио:");
-            Console.WriteLine();
-            string name = Console.ReadLine();
-            Console.WriteLine();
             string[] questions = { "Сколько будет 2 + 2 * 2?", "Бревно нужно распилить на 10 частей. Сколько надо сделать распилов?", "На двух руках 10 пальцев. Сколько пальцев на 5 руках?", "Укол делают каждые полчаса. Сколько нужно минут для трех уколов?", "5 свечей горело, две потухли. Сколько свечей осталось?" };
             int[] answers = { 6, 9, 25, 60, 2 };
+            if (File.Exists(QuestionsFile))
+            {
+                string[] lines;
+                try
+                {
+                    lines = File.ReadAllLines(QuestionsFile);
+                }
+                catch (IOException)
+                {
+                    Console.WriteLine("Не удалось прочитать questions.txt.");
+                    return;
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    Console.WriteLine("Нет доступа к questions.txt.");
+                    return;
+                }
+                if (lines.Length % 2 != 0)
+                {
+                    Console.WriteLine("У одного из вопросов нет ответа");
+                    return;
+                }
+                questions = new string[lines.Length / 2];
+                answers = new int[questions.Length];
+                for (int i = 0;i < questions.Length;i++)
+                {
+                    questions[i] = lines[i*2];
+                    if (!int.TryParse(lines[i*2+1],out answers[i]))
+                    {
+                        Console.WriteLine("В файле найден ответ, который не является числом");
+                        return;
+                }
+                }
+            }
+            Console.WriteLine("Введите ваше ФИО:");
+            string name = Console.ReadLine() ?? "";
+            while (string.IsNullOrWhiteSpace(name) || name.Contains(";"))
+            {
+                Console.WriteLine("Введите непустое ФИО без символа ';':");
+                var input = Console.ReadLine();
+                if (input == null)
+                {
+                    return;
+                }
+                name = input;
+            }
+
             string choice = "да";
             while (choice == "да")
             {
@@ -47,7 +92,11 @@ namespace ConsoleApp2GS1
                 if (action == 1)
                 {
                     Console.WriteLine("Введите вопрос:");
-                    string question = Console.ReadLine();
+                    var question = Console.ReadLine();
+                    if (question == null)
+                    {
+                        return;
+                    }
                     Console.WriteLine("Введите правильный ответ");
                     int answer;
                     while (!int.TryParse(Console.ReadLine(), out answer))
@@ -63,9 +112,12 @@ namespace ConsoleApp2GS1
                     }
                     newQueations[questions.Length] = question;
                     newAnswers[answers.Length] = answer;
-                    questions = newQueations;
-                    answers = newAnswers;
-                    Console.WriteLine("Вопрос успешно добавлен!");
+                    if (SaveQuestions(newQueations,newAnswers))
+                    {
+                        questions = newQueations;
+                        answers = newAnswers;
+                        Console.WriteLine("Вопрос успешно добавлен!");
+                    }
                 }
                 else if (action == 2)
                 {
@@ -91,9 +143,12 @@ namespace ConsoleApp2GS1
                                     j++;
                                 }
                             }
-                            questions = newQueations;
-                            answers = newAnswers;
-                            Console.WriteLine("Вопроc успешно удален!");
+                            if (SaveQuestions(newQueations,newAnswers))
+                            {
+                                questions = newQueations;
+                                answers = newAnswers;
+                                Console.WriteLine("Вопроc успешно удален!");
+                            }
                         }
                         else
                         {
@@ -103,14 +158,20 @@ namespace ConsoleApp2GS1
                 }
                 else if (action == 3)
                 {
-                    choice = "нет";
+                    if (questions.Length == 0)
+                    {
+                        Console.WriteLine("Добавь хотя бы один вопрос!");
+                    }
+                    else
+                    {
+                        choice = "нет";
+                    }
                 }
                 else
                 {
                     Console.WriteLine("Неверное действие");
                 }
             }
-
             string repeat = "да";
             while (repeat == "да")
             {
@@ -131,6 +192,32 @@ namespace ConsoleApp2GS1
             }
             Console.WriteLine("Спасибо за прохождение нашего теста!)");
 
+        }
+        static bool SaveQuestions(string[] questions, int[] answers)
+        {
+            string[] lines = new string[questions.Length * 2];
+            for(int i = 0;i < questions.Length;i++)
+            {
+                lines[i*2] = questions[i];
+                lines[i*2+1] = answers[i].ToString();
+            }
+            string tempFile = "questions-" + Path.GetRandomFileName();
+            try
+            {
+                File.WriteAllLines(tempFile,lines);
+                File.Move(tempFile,QuestionsFile, true);
+                return true;
+            }
+            catch (IOException)
+            {
+                Console.WriteLine("Не удалось сохранить вопросы.");
+                return false;
+            }
+            catch (UnauthorizedAccessException)
+            {
+                Console.WriteLine("Нет доступа для записи вопросов.");
+                return false;
+            }
         }
         static int PlayQuiz(string[] questions, int[] answers)
         {
@@ -210,10 +297,10 @@ namespace ConsoleApp2GS1
             foreach (string result in res)
             {
                 string[] parts = result.Split(';');
-                Console.WriteLine(parts[0].PadRight(20) +
-
-
-parts[1].PadRight(25) + parts[2]);
+                if (parts.Length == 3)
+                {
+                    Console.WriteLine(parts[0].PadRight(20) + parts[1].PadRight(25) + parts[2]);
+                }
             }
         }
         static string UserAnswer()
@@ -223,11 +310,11 @@ parts[1].PadRight(25) + parts[2]);
             Console.WriteLine();
             Console.WriteLine("Введите да или нет");
             Console.WriteLine();
-            string repeat = Console.ReadLine();
+            string repeat = Console.ReadLine() ?? "нет";
             while (repeat != "да" && repeat != "нет")
             {
                 Console.WriteLine("Пожалуйста, введите да или нет");
-                repeat = Console.ReadLine();
+                repeat = Console.ReadLine() ?? "нет";
             }
             return repeat;
         }
