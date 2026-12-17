@@ -93,6 +93,11 @@ namespace ConsoleApp2GS1
                 {
                     Console.WriteLine("Введите вопрос:");
                     var question = Console.ReadLine();
+                    while(questions != string.IsNullOrWhiteSpace(question))
+                    {
+                        Console.WriteLine("Вопрос не может быть пустой строчкой.");
+                        question = Console.ReadLine();
+                    }
                     if (question == null)
                     {
                         return;
